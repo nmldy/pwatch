@@ -1,0 +1,53 @@
+# 手动触发的 Android NDK 交叉编译工作流
+# 用法：把项目 push 到 GitHub 仓库后，进入 Actions 页面，
+#       选择 "Build for Android (NDK)" → 点击 "Run workflow" → "Run workflow"
+name: Build for Android (NDK)
+
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+          add-to-path: false
+
+      - name: 安装 Rust 工具链（aarch64-linux-android target）
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: 配置 NDK 交叉编译环境变量
+        env:
+          NDK_PATH: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          TOOLCHAIN="$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC_aarch64_linux_android=$TOOLCHAIN/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+
+      - name: 编译主程序
+        run: cargo build --target aarch64-linux-android --release
+
+      - name: 编译测试目标示例（watch-target）
+        run: cargo build --target aarch64-linux-android --release --example watch-target
+
+      - name: 上传可执行文件
+        uses: actions/upload-artifact@v4
+        with:
+          name: pwatch-android-aarch64
+          path: |
+            target/aarch64-linux-android/release/pwatch
+            target/aarch64-linux-android/release/examples/watch-target
+          if-no-files-found: error
