@@ -1,3 +1,4 @@
+// 中文本地化：翻译日期 2026-12-16；基于原项目 ri-char/pwatch，GPL-3.0。
 #[cfg(target_arch = "x86_64")]
 mod x86;
 
