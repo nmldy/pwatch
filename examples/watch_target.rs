@@ -1,3 +1,4 @@
+// 中文本地化：翻译日期 2026-12-16；基于原项目 ri-char/pwatch，GPL-3.0。
 use nix::libc;
 use std::sync::atomic::Ordering::SeqCst;
 use std::{sync::atomic::AtomicU64, thread};
@@ -5,7 +6,7 @@ use std::{sync::atomic::AtomicU64, thread};
 const COUNTER: AtomicU64 = AtomicU64::new(0);
 
 fn main() {
-    println!("pid: {}", std::process::id());
+    println!("进程号: {}", std::process::id());
     let builder = thread::Builder::new();
     builder
         .spawn(|| {
@@ -13,7 +14,7 @@ fn main() {
             loop {
                 COUNTER.store(COUNTER.load(SeqCst) + 1, SeqCst);
                 println!(
-                    "[{}] ptr: {:p} {}",
+                    "[{}] ptr: {:p} {}", // [待确认]
                     tid,
                     COUNTER.as_ptr(),
                     COUNTER.load(SeqCst)
@@ -26,7 +27,7 @@ fn main() {
     loop {
         COUNTER.store(COUNTER.load(SeqCst) + 1, SeqCst);
         println!(
-            "[{}] ptr: {:p} {}",
+            "[{}] ptr: {:p} {}", // [待确认]
             tid,
             COUNTER.as_ptr(),
             COUNTER.load(SeqCst)
