@@ -1,3 +1,4 @@
+// 中文本地化：翻译日期 2026-12-16；基于原项目 ri-char/pwatch，GPL-3.0。
 use clap::Parser;
 use colored::Colorize;
 use log::error;
@@ -9,21 +10,21 @@ mod perf;
 #[derive(Parser)]
 struct Args {
     #[arg(long, default_value = "0")]
-    /// buffer size, in power of 2. For example, 2 means 2^2 pages = 4 * 4096 bytes.
+    /// 缓冲区大小，以 2 的幂表示。例如，2 表示 2^2 页 = 4 * 4096 字节。
     buf_size: usize,
     #[arg(short)]
-    /// whether the target is a thread or a process.
+    /// 目标是线程还是进程。
     thread: bool,
     #[arg(short, long)]
-    /// whether to print backtrace.
+    /// 是否打印调用栈。
     backtrace: bool,
-    /// target pid, if thread is true, this is the tid of the target thread.
+    /// 目标进程号；如果 thread 为 true，则这是目标线程的线程号。
     pid: u32,
-    /// watchpoint type, can be read(r), write(w), readwrite(rw) or execve(x).
-    /// if it is one of r, w, rw, the watchpoint length is needed. Valid length is 1, 2, 4, 8.
-    /// For example, r4 means a read watchpoint with length 4 and rw1 means a readwrite watchpoint with length 1.
+    /// 观察点类型，可以是 read(r)、write(w)、readwrite(rw) 或 execve(x)。
+    /// 如果是 r、w、rw 之一，则需要指定观察点长度。有效长度为 1、2、4、8。
+    /// 例如，r4 表示长度为 4 的读观察点，rw1 表示长度为 1 的读写观察点。
     r#type: String,
-    /// watchpoint address, in hex format. 0x prefix is optional.
+    /// 观察点地址，十六进制格式。0x 前缀可选。
     addr: String,
 }
 
@@ -68,9 +69,9 @@ async fn main() -> anyhow::Result<()> {
     let args = Args::parse();
 
     let (ty, bp_len) = parse_watchpoint_type(&args.r#type)
-        .ok_or_else(|| anyhow::anyhow!(format!("invalid watchpoint type: {}", args.r#type)))?;
+        .ok_or_else(|| anyhow::anyhow!(format!("无效的观察点类型: {}", args.r#type)))?;
     let addr = parse_addr(&args.addr)
-        .ok_or_else(|| anyhow::anyhow!(format!("invalid address: {}", args.addr)))?;
+        .ok_or_else(|| anyhow::anyhow!(format!("无效的地址: {}", args.addr)))?;
     let maps = if !args.thread {
         procfs::process::Process::new(args.pid as i32)?
             .tasks()?
@@ -88,7 +89,7 @@ async fn main() -> anyhow::Result<()> {
             .filter_map(|r| match r {
                 Ok(m) => Some(m),
                 Err(e) => {
-                    error!("perf_map_open error: {}", e);
+                    error!("perf_map_open 错误: {}", e);
                     None
                 }
             })
@@ -104,13 +105,13 @@ async fn main() -> anyhow::Result<()> {
         )?]
     };
     if maps.is_empty() {
-        error!("no valid perf map");
+        error!("没有有效的 perf 映射");
         return Ok(());
     }
     let (res, _, _) = futures::future::select_all(maps.into_iter().map(|m| {
         tokio::spawn(async move {
             if let Err(e) = m.events(handle_event).await {
-                error!("error: {}", e);
+                error!("错误: {}", e);
             }
         })
     }))
@@ -123,9 +124,9 @@ fn handle_event(data: SampleData) {
     println!("-------");
     println!(
         "{}: {} {}: {}",
-        "pid".yellow().bold(),
+        "进程号".yellow().bold(),
         data.pid,
-        "tid".yellow().bold(),
+        "线程号".yellow().bold(),
         data.tid
     );
     for (i, reg) in data.regs.iter().enumerate() {
@@ -138,7 +139,7 @@ fn handle_event(data: SampleData) {
         println!();
     }
     if let Some(backtrace) = data.backtrace {
-        println!("{}:", "backtrace".yellow().bold());
+        println!("{}:", "调用栈".yellow().bold());
         for addr in backtrace {
             println!("  0x{:016x}", addr);
         }
