@@ -1,3 +1,4 @@
+// 中文本地化：翻译日期 2026-12-16；基于原项目 ri-char/pwatch，GPL-3.0。
 pub const SAMPLE_REGS_USER: u64 = (1 << 33) - 1;
 
 pub fn id_to_str(id: usize) -> &'static str {
@@ -35,6 +36,6 @@ pub fn id_to_str(id: usize) -> &'static str {
         30 => "lr",
         31 => "sp",
         32 => "pc",
-        _ => "unknown",
+        _ => "unknown", // [待确认]
     }
 }
