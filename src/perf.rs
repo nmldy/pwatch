@@ -1,3 +1,4 @@
+// 中文本地化：翻译日期 2026-12-16；基于原项目 ri-char/pwatch，GPL-3.0。
 use crate::arch;
 use log::warn;
 use nix::sys::mman::{MapFlags, ProtFlags};
@@ -74,7 +75,7 @@ impl PerfMap {
                 .unwrap()
         };
         if mmap_page_metadata.compat_version != 0 {
-            anyhow::bail!("unsupported mmap_page version");
+            anyhow::bail!("不支持的 mmap_page 版本");
         }
         Ok(Self {
             mmap_addr: mmap_addr as usize,
@@ -133,9 +134,9 @@ impl PerfMap {
                     });
                 } else if data_header.type_ == sys::bindings::PERF_RECORD_LOST {
                     let lost = unsafe { *(get_addr(offset) as *const u64) };
-                    warn!("Lost {} events", lost);
+                    warn!("丢失了 {} 个事件", lost);
                 } else {
-                    warn!("Unknown type");
+                    warn!("未知类型");
                 }
                 read_data_size += data_header.size as u64;
                 mmap_page_metadata.data_tail = read_data_size;
